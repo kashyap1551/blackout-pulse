@@ -37,4 +37,35 @@ What the page does after the check:
 
 ## Part A: result
 
-(Filled in after the calls.)
+The calls were made on 2026-12-06 between 07:04:45 and 07:05:05 UTC by `scripts/check-lookback.mjs`. All returned HTTP 200.
+
+| Call | Window | Lookback | Events | Size | Time |
+|---|---|---|---|---|---|
+| 1 | last 24 hours | default (14 days) | 34 | 8.1 KB | 6.4 s |
+| 2 | last 24 hours | 60 days | 39 | 9.2 KB | 9.6 s |
+| 3 | last 7 days | 60 days | 116 | 26.2 KB | 12.2 s |
+
+| Line | Result | Evidence |
+|---|---|---|
+| 1. Accepted | **Pass** | Calls 2 and 3: HTTP 200, `requestParameters.extendWindow` 5184000 in both. (Call 1, with no setting, reports IODA's default of 1209600.) |
+| 2. Nothing lost | **Pass** | All 30 (country, signal) pairs in call 1 are in call 2. All 34 events in call 1 are matched in call 2: 33 have the same start and 1 an earlier one. None is later. The earlier one is Laos, Routing: 2026-12-05 13:50 UTC in call 1, its real start 2026-11-20 22:35 UTC in call 2. |
+| 3. Old events found | **Pass: 6 events** | Started more than 14 days before call 2's window (before 2026-11-21 07:04 UTC). None of them is in call 1 with that start. See the table below. The Tajikistan case is confirmed. |
+| 4. One call is enough | **Fail, by 1 key** | Call 3 filtered to the 24 hours before its `until` has 38 keys; call 2 has 39. Missing from the filtered call 3: Ethiopia, Routing, starting 2026-12-05 06:40 UTC. Nothing is extra. 28 still-running events differ in duration, by at most 12 seconds. |
+| 5. Still light | **Pass** | Call 3: 12.2 s (under 15), 26.2 KB (under 300), 116 events (under 500). |
+
+Line 3, events found only with the 60-day lookback:
+
+| Country | Signal | Start | Still running when called |
+|---|---|---|---|
+| Armenia (AM) | Routing | 2026-10-08 16:20 UTC | yes |
+| Seychelles (SC) | Routing | 2026-11-11 17:30 UTC | yes |
+| Serbia (RS) | Routing | 2026-11-12 12:25 UTC | yes |
+| Cook Islands (CK) | Routing | 2026-11-12 22:30 UTC | yes |
+| Tajikistan (TJ) | Routing | 2026-11-17 13:25 UTC | yes |
+| Laos (LA) | Routing | 2026-11-20 22:35 UTC | no (the real start of the event call 1 dated 5 Dec) |
+
+Five still-running outages, one of them running since 8 October, were missing from the 24-hour view with IODA's default lookback.
+
+**Why line 4 failed: timing, not data.** Call 3 was made 12 seconds after call 2, so its 24-hour window starts 12 seconds later. The Ethiopia event ended at 07:05:00 UTC. That is 7 seconds inside call 2's window (from 07:04:53) and 5 seconds before call 3's window (from 07:05:05). For the report only, I repeated the filter offline with call 2's `until` instead of call 3's: then both sets have the same 39 keys. The verdict stands as a fail, because the bar fixed in advance said "the 24 hours before its `until`".
+
+**What the page does:** lines 1 to 3 pass and line 4 fails, so the page keeps BP-02's design (one call per window, plus a 7-day call when the 24 hours are quiet) and adds the 60-day lookback to every call.
