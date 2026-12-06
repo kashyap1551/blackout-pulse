@@ -1,0 +1,20 @@
+{
+  "name": "blackout-pulse",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Where is the internet down right now, compared with normal?",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run",
+    "verify": "npm run lint && npm run test",
+    "day0": "node scripts/day0-ioda.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "vitest": "^5.1.2"
+  }
+}
