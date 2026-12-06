@@ -9,7 +9,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "verify": "npm run lint && npm run test",
-    "day0": "node scripts/day0-ioda.mjs"
+    "day0": "node scripts/day0-ioda.mjs",
+    "build:map": "node scripts/build-map.mjs",
+    "build:iso": "node scripts/build-iso.mjs",
+    "smoke": "node scripts/smoke-ioda.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -18,6 +21,7 @@
     "globals": "^17.15.0",
     "i18n-iso-countries": "^7.14.0",
     "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
     "vitest": "^5.1.2",
     "world-atlas": "^2.0.2"
   }

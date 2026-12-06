@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackout Pulse</title>
+  <meta name="description" content="Where the internet is down right now, as detected by IODA.">
+  <meta name="theme-color" content="#0D0F0E">
+  <!-- Only this site and IODA's API. Nothing else may load: no fonts, scripts, trackers or images from other sites. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.ioda.inetintel.cc.gatech.edu; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand">Blackout Pulse</h1>
+    <p class="subtitle">Where the internet is down right now, as detected by IODA.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Time window">
+    <button type="button" class="window-button" data-window="24h" aria-pressed="true">Last 24 hours</button>
+    <button type="button" class="window-button" data-window="7d" aria-pressed="false">Last 7 days</button>
+  </div>
+
+  <main class="layout">
+    <section class="map-column" aria-label="World map">
+      <div id="map" class="map"></div>
+      <div id="legend"></div>
+      <p class="note">These are IODA's automatic detections, not confirmed outages. A country is marked as an outage only when at least two of IODA's signals agree.</p>
+      <div id="message" aria-live="polite"></div>
+      <p id="summary" class="summary"></p>
+      <p id="checked" class="checked muted"></p>
+    </section>
+
+    <section class="side-column" aria-label="Countries">
+      <aside id="detail" class="detail" aria-labelledby="detail-title" hidden>
+        <button type="button" id="detail-close" class="detail-close" aria-label="Close details">Close</button>
+        <div id="detail-body"></div>
+      </aside>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Outage data: <a href="https://ioda.inetintel.cc.gatech.edu">IODA</a>, Georgia Tech. Copyright (c) 2021-2025 Georgia Tech Research Corporation. All Rights Reserved.</p>
+    <p>Map: Natural Earth (public domain). Drawn when the site is built with d3-geo, topojson-client and topojson-simplify, from the world-atlas package (all ISC licence).</p>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
