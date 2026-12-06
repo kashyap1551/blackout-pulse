@@ -1,0 +1,137 @@
+/* Blackout Pulse. Colours from the BP-01 round: teal is for the brand name only, never on the map. */
+:root {
+  --bg: #0D0F0E;
+  --text: #EDEFEA;
+  --muted: #9AA3A0;
+  --brand: #3EE6C1;
+  --outage: #FF8A3D;
+  --one-signal: #5C625F;
+  --none: #232826;
+  --border: #0D0F0E;
+  --line: #2C3230;
+  --panel: #151817;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+}
+
+a { color: var(--text); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+
+.top { padding: 20px 24px 4px; }
+.brand { margin: 0; font-size: 1.6rem; color: var(--brand); letter-spacing: 0.01em; }
+.subtitle { margin: 4px 0 0; color: var(--muted); }
+
+.controls { display: flex; gap: 8px; padding: 12px 24px; }
+.window-button {
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.window-button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(460px, 2fr);
+  gap: 24px;
+  padding: 0 24px 24px;
+  align-items: start;
+}
+
+/* Map */
+.map { width: 100%; }
+.map svg { display: block; width: 100%; height: auto; }
+.world .country { fill: var(--none); stroke: var(--border); stroke-width: 0.5; cursor: pointer; }
+.world .country.state-outage { fill: var(--outage); }
+.world .country.state-one-signal { fill: var(--one-signal); }
+.world .country.no-code { cursor: default; }
+.world .country:hover { stroke: var(--muted); stroke-width: 0.8; }
+.world .country.selected { stroke: var(--text); stroke-width: 1.4; }
+
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 8px; padding: 0; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.swatch { width: 18px; height: 12px; border-radius: 2px; border: 1px solid var(--line); }
+.swatch-outage { background: var(--outage); }
+.swatch-one-signal { background: var(--one-signal); }
+.swatch-none { background: var(--none); }
+
+.note { margin: 8px 0; color: var(--muted); font-size: 0.95rem; }
+.summary { margin: 8px 0 0; }
+.summary:empty, .checked:empty { display: none; }
+.checked { margin: 4px 0 0; font-size: 0.9rem; }
+
+.message { margin: 8px 0; padding: 10px 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.message-error { border-color: var(--outage); }
+
+/* List */
+.list { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.list caption { text-align: left; color: var(--muted); padding: 0 0 8px; }
+.list th, .list td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.list thead th { color: var(--muted); font-weight: 600; }
+.country-button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  min-height: 32px;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.country-button:hover { text-decoration-color: var(--text); }
+
+.state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.state::before { content: ''; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--line); }
+.state-outage::before { background: var(--outage); }
+.state-one-signal::before { background: var(--one-signal); }
+.state-none::before { background: var(--none); }
+
+/* Detail panel */
+.detail { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.detail h2 { margin: 0 64px 8px 0; font-size: 1.25rem; }
+.detail h3 { font-size: 1rem; margin: 16px 0 6px; }
+.detail p { margin: 6px 0; }
+.signals { margin: 0; padding-left: 18px; }
+.signals li { margin-bottom: 8px; }
+.detail-close {
+  position: absolute; top: 10px; right: 10px;
+  font: inherit; color: var(--text); background: none;
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; min-height: 36px; cursor: pointer;
+}
+
+.footer { padding: 16px 24px 32px; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); }
+.footer p { margin: 4px 0; }
+
+/* Phones: the list goes below the map */
+@media (max-width: 800px) {
+  .top, .controls { padding-left: 14px; padding-right: 14px; }
+  .layout { grid-template-columns: 1fr; padding: 0 14px 20px; }
+  .footer { padding-left: 14px; padding-right: 14px; }
+  /* Each row becomes a small card: the country, then labelled lines */
+  .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .list, .list tbody, .list tr, .list th, .list td { display: block; }
+  .list caption { display: block; }
+  .list tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .list th, .list td { border: 0; padding: 2px 0; }
+  .list td { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; }
+  .list td::before { content: attr(data-label); color: var(--muted); }
+}
