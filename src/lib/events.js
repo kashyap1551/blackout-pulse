@@ -1,7 +1,7 @@
 // Turns IODA's country outage events into one row per country, with a state.
 // Pure functions: no network, no page. Used by the page and by scripts/smoke-ioda.mjs.
 
-import { countryName } from './names.js';
+import { countryName } from './names.js?v=6d8f888e4b';
 
 // An event counts as "ongoing" when it ends within this many seconds of IODA's answer time.
 // IODA's events have a start and a duration but no clear "still going" flag (BP-00: status was 0 every time).

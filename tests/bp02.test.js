@@ -144,7 +144,8 @@ describe('Kosovo, link preview, favicon and Pages', () => {
   });
 
   it('has a favicon and serves files as they are on Pages', () => {
-    expect(read('index.html')).toContain('<link rel="icon" href="favicon.svg" type="image/svg+xml">');
+    // BP-04: the address carries the release version tag.
+    expect(read('index.html')).toMatch(/<link rel="icon" href="favicon\.svg\?v=[0-9a-f]{10}" type="image\/svg\+xml">/);
     expect(read('favicon.svg')).toContain('#3EE6C1');
     expect(existsSync(path.join(ROOT, '.nojekyll'))).toBe(true);
   });

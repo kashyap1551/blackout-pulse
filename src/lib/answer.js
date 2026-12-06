@@ -2,9 +2,9 @@
 // One answer for the last 7 days (with the 60-day lookback) gives the 24-hour view, the 7-day view
 // and the quiet line. Nothing here touches the page, so tests can drive it with a fake fetch and clock.
 
-import { eventsUrl, loadEvents, WINDOWS } from './ioda.js';
-import { buildRows, filterToWindow } from './events.js';
-import { buildView } from './render.js';
+import { eventsUrl, loadEvents, WINDOWS } from './ioda.js?v=6d8f888e4b';
+import { buildRows, filterToWindow } from './events.js?v=6d8f888e4b';
+import { buildView } from './render.js?v=6d8f888e4b';
 
 // An answer is reused for this long. After that, the next switch between windows asks IODA again.
 export const REUSE_MS = 5 * 60 * 1000;

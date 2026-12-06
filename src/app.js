@@ -1,8 +1,8 @@
 // Glue only: fetch, call the pure functions, put HTML on the page.
 
-import { createAnswerSource, buildWindowView } from './lib/answer.js';
-import { renderDetail, renderDetailNothing, renderLegend, renderMessage } from './lib/render.js';
-import { visitorTimeZone } from './lib/time.js';
+import { createAnswerSource, buildWindowView } from './lib/answer.js?v=6d8f888e4b';
+import { renderDetail, renderDetailNothing, renderLegend, renderMessage } from './lib/render.js?v=6d8f888e4b';
+import { visitorTimeZone } from './lib/time.js?v=6d8f888e4b';
 
 // One IODA call per visit: the last 7 days, reused for 5 minutes by both windows and the quiet line.
 const source = createAnswerSource();
@@ -100,7 +100,7 @@ function selectWindow(key, options) {
 
 async function loadMap() {
   try {
-    const res = await fetch('assets/world.svg');
+    const res = await fetch('assets/world.svg?v=6d8f888e4b');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     el.map.innerHTML = await res.text(); // our own file from this repository
     mapCodes = new Set(countryPaths().map((p) => p.dataset.iso2).filter(Boolean));

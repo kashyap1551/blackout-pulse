@@ -1,9 +1,9 @@
 // Pure functions that return HTML strings: list, detail panel, legend and messages.
 // All visible wording is DRAFT (see the BP-01 report). Text from IODA is always escaped.
 
-import { buildRows, mapStates, signalName, signalExplanation } from './events.js';
-import { formatTime } from './time.js';
-import { countryPageUrl, IODA_EVENT_LIMIT } from './ioda.js';
+import { buildRows, mapStates, signalName, signalExplanation } from './events.js?v=6d8f888e4b';
+import { formatTime } from './time.js?v=6d8f888e4b';
+import { countryPageUrl, IODA_EVENT_LIMIT } from './ioda.js?v=6d8f888e4b';
 
 export const MESSAGES = {
   loading: 'Asking IODA… this can take up to 30 seconds.',

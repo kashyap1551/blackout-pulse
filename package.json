@@ -12,7 +12,8 @@
     "day0": "node scripts/day0-ioda.mjs",
     "build:map": "node scripts/build-map.mjs",
     "build:iso": "node scripts/build-iso.mjs",
-    "smoke": "node scripts/smoke-ioda.mjs"
+    "smoke": "node scripts/smoke-ioda.mjs",
+    "stamp": "node scripts/stamp.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
