@@ -4,6 +4,10 @@
 export const IODA_API = 'https://api.ioda.inetintel.cc.gatech.edu/v2';
 export const IODA_SITE = 'https://ioda.inetintel.cc.gatech.edu';
 export const TIMEOUT_MS = 30000;
+// How far before the window IODA looks for events that are still active in it (its "extendWindow").
+// IODA's default is 14 days, which missed still-running outages that began earlier (BP-02, BP-03).
+// 60 days matches what IODA's own dashboard shows.
+export const LOOKBACK_S = 60 * 24 * 3600;
 // IODA returns at most this many events per answer unless asked for more (BP-00 saw "limit": 500).
 export const IODA_EVENT_LIMIT = 500;
 
@@ -15,7 +19,7 @@ export const WINDOWS = {
 export function eventsUrl(windowKey, nowSeconds) {
   const span = WINDOWS[windowKey].seconds;
   const until = Math.floor(nowSeconds);
-  return `${IODA_API}/outages/events?entityType=country&from=${until - span}&until=${until}`;
+  return `${IODA_API}/outages/events?entityType=country&from=${until - span}&until=${until}&extendWindow=${LOOKBACK_S}`;
 }
 
 export function countryPageUrl(code) {
