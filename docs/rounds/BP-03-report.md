@@ -69,3 +69,87 @@ Five still-running outages, one of them running since 8 October, were missing fr
 **Why line 4 failed: timing, not data.** Call 3 was made 12 seconds after call 2, so its 24-hour window starts 12 seconds later. The Ethiopia event ended at 07:05:00 UTC. That is 7 seconds inside call 2's window (from 07:04:53) and 5 seconds before call 3's window (from 07:05:05). For the report only, I repeated the filter offline with call 2's `until` instead of call 3's: then both sets have the same 39 keys. The verdict stands as a fail, because the bar fixed in advance said "the 24 hours before its `until`".
 
 **What the page does:** lines 1 to 3 pass and line 4 fails, so the page keeps BP-02's design (one call per window, plus a 7-day call when the 24 hours are quiet) and adds the 60-day lookback to every call.
+
+## Which branch was built
+
+**Lines 1 to 3 pass, line 4 fails.** As the round says: BP-02's design is kept (one call per window, plus one 7-day call when the 24 hours are quiet, at most 2 per page load), and every call now asks for the 60-day lookback. No one-call code was built.
+
+## What changed
+
+- `src/lib/ioda.js`: `LOOKBACK_S` (60 days, 5,184,000 s), and `eventsUrl` adds `&extendWindow=5184000` to every events call, for both windows. This is the only page code that changed.
+- `scripts/check-lookback.mjs`: the Part A check. It refuses to call again; `--again` re-reads the saved answers.
+- `tests/bp03.test.js`: 4 new tests.
+- `README.md`: the note on calls now mentions the 60-day lookback; answers take 5 to 15 seconds.
+- `docs/DECISIONS.md`: two `[BP-03]` lines. `docs/HANDOFF.md` is updated.
+- `scripts/smoke-ioda.mjs` uses `eventsUrl`, so it would now ask for the lookback too. It is not run again (it refuses after its BP-01 calls).
+- No visible wording changed.
+
+## Tests
+
+`npm run verify` is green: ESLint clean, 59 of 59 tests pass.
+
+| Round's test | Test name | Result |
+|---|---|---|
+| 1 | the events URL asks IODA to look back 60 days (extendWindow=5184000), for both windows | Pass (failed before the code change, as expected) |
+| | keeps the window itself unchanged (24 hours is still 86,400 s) | Pass |
+| 2, 3, 4 | One-call branch only | Not written: that branch was not built |
+| 5 | the list shows the real start, weeks before the window | Pass |
+| 5 | the detail panel shows the real start, weeks before the window | Pass |
+| 6 | All BP-00 to BP-02 tests (55) | Pass. None needed changing: none assumed one call, because this branch keeps the second call. |
+
+Test 5 passed before any code change too. The page has always shown the start IODA gives it. The missing or late starts came from IODA's default lookback in the request, which test 1 covers.
+
+## Deliberate break
+
+`&extendWindow=${LOOKBACK_S}` removed from `eventsUrl` in `src/lib/ioda.js`, then `npx vitest run`:
+
+```
+ FAIL  tests/bp03.test.js > the 60-day lookback > the events URL asks IODA to look back 60 days (extendWindow=5184000)
+      Tests  1 failed | 58 passed (59)
+```
+
+Restored from a copy: `Tests  59 passed (59)`.
+
+## IODA calls: 5 of 5
+
+| # | By | What | Result |
+|---|---|---|---|
+| 1 | `check-lookback.mjs` | 24 hours, default lookback | 200, 8.1 KB, 6.4 s |
+| 2 | `check-lookback.mjs` | 24 hours, 60-day lookback | 200, 9.2 KB, 9.6 s |
+| 3 | `check-lookback.mjs` | 7 days, 60-day lookback | 200, 26.2 KB, 12.2 s |
+| 4 | the page, one real load in Chrome (localhost) | 24 hours, 60-day lookback | 200, `Access-Control-Allow-Origin: http://localhost:8080` |
+| 5 | the same page load | 7 days, 60-day lookback, for the quiet line's count | 200 |
+
+Calls 1 to 3 started at least 2.1 seconds after the previous one ended. Calls 4 and 5 started 10 seconds apart, 96 seconds after call 3. The log is in `local-data/bp03/calls.json` (gitignored). No call failed.
+
+The 60-day lookback made the 24-hour answer slower: 9.6 s instead of 6.4 s in the check, and the page's first answer took 10.0 s (BP-02's took 4.6 s). That is one pair of calls, not a measurement.
+
+## Looking at it
+
+Chrome (headless, driven by playwright-core). Saved BP-03 answers (call 2 as the 24-hour answer, call 3 as the 7-day answer), with every IODA request answered locally, except the one real page load above. Screenshots of this page only, in `screenshots/` (gitignored).
+
+| Check | Result |
+|---|---|
+| The page's requests | Every one carried `extendWindow=5184000` (5 of 5 on saved answers, 2 of 2 live) |
+| 24-hour view | 0 outages, 34 countries with one signal only (29 in BP-02's saved answer; the extra ones are the long-running events) |
+| Quiet line | "Quiet in the last 24 hours: no country where two signals agree. Last 7 days: 4 countries had an outage." with the button, on saved and on live data |
+| 7-day switch (by the button) | 4 outage countries on the map, 62 with one signal only. No new request. Focus on the summary line. Its own "Checked at" time. |
+| Long-running event | Armenia, Routing, list and detail panel: "Started 8 Oct, 18:20 CEST. Ongoing." (16:20 UTC; Berlin was on summer time on 8 October). Live: Tajikistan "17 Nov, 14:25 CET, Ongoing" in the 24-hour list. |
+| Wide layout (1400 px and 1100 px) | Unchanged from BP-02: map 61.7% and 60.7% of the screen, the list scrolls in its own column |
+| Phone at 390 px | No sideways scroll (page width 390) |
+| Error state (requests made to fail) | "IODA did not answer. Try again in a few minutes.", no quiet line, no colours, empty list |
+| Console errors, outside requests | None |
+
+## DRAFT wording
+
+None. No visible wording was added or changed in this round. The line-1-fail sentence was not needed.
+
+## Slips, said plainly
+
+1. **The comparison rules for lines 2 to 4 are mine.** The round did not say how to match "the same event" across answers or which times to filter by, so I wrote those rules into the pass bar and pushed it before the first call. The line 4 failure follows from one of them ("the 24 hours before its `until`"), which is the round's own wording.
+2. **The page does not wait 2 seconds between its own two calls.** It asks for 7 days as soon as the 24-hour answer arrives. Here they were 10 seconds apart because the first answer took 10 seconds. If IODA ever answered in under 2 seconds, the two calls could be closer than this round's 2-second rule. That rule is for our test calls, not the live page, but the reviewer may want the page to follow it too.
+3. **All 5 calls are used.** Any further live check in this round would go over the limit.
+
+## Recommended next step
+
+Build the one-call design: a single 7-day call with the 60-day lookback, filtered to 24 hours in `src/lib/events.js`. Line 4 failed only because the two test calls were 12 seconds apart. Filtered to the same 24 hours, the 7-day answer had exactly the same 39 events as the 24-hour answer. With one call, both views come from one answer, so that edge cannot happen. The page would also make one call per load instead of two, and the 24-hour view would load in about 12 seconds instead of 10 plus a second call. The reviewer decides whether that evidence is enough, or wants a fresh bar that compares both views from one answer.

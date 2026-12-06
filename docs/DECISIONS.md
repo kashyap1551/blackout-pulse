@@ -11,3 +11,5 @@
 - 2026-12-06 [BP-02] An outage row runs only while 2 signals agree; each signal's own times stay in the detail panel. (BP-01 judgement call 1, accepted.)
 - 2026-12-06 [BP-02] GitHub Pages publishes `main` from the repository root. Every merge to `main` goes live.
 - 2026-12-06 [BP-02] Kosovo's map shape is coloured with IODA's code `XK`.
+- 2026-12-06 [BP-03] Every IODA call asks for a 60-day lookback (`extendWindow=5184000`). Reason: IODA's default 14 days missed still-running outages that began earlier and gave some a later start than their real one; 60 days matches what IODA's own dashboard shows. The BP-03 check confirmed IODA accepts it, loses nothing, and found 6 older events (5 still running, one since 8 October).
+- 2026-12-06 [BP-03] The page still makes one call per window, plus a 7-day call when the 24 hours are quiet (at most 2 per load). The one-call design failed its pass bar by 1 key, caused by the 12 seconds between the two test calls rather than by IODA's data. Open for the reviewer.
