@@ -1,13 +1,11 @@
 // Glue only: fetch, call the pure functions, put HTML on the page.
 
-import { eventsUrl, loadEvents, WINDOWS } from './lib/ioda.js';
-import { buildRows } from './lib/events.js';
-import { buildView, renderDetail, renderDetailNothing, renderLegend, renderMessage, renderQuietLine } from './lib/render.js';
+import { createAnswerSource, buildWindowView } from './lib/answer.js';
+import { renderDetail, renderDetailNothing, renderLegend, renderMessage } from './lib/render.js';
 import { visitorTimeZone } from './lib/time.js';
 
-// An answer from this page load is reused for up to this long (for example the 7-day answer fetched
-// for the quiet line, when the visitor then opens the 7-day view). Its own "Checked at" time is shown.
-const REUSE_MS = 5 * 60 * 1000;
+// One IODA call per visit: the last 7 days, reused for 5 minutes by both windows and the quiet line.
+const source = createAnswerSource();
 
 const timeZone = visitorTimeZone();
 const el = {
@@ -30,8 +28,6 @@ let rowsByCode = new Map();
 let currentWindow = '24h';
 let requestId = 0;
 let lastOutcome = null;
-const answers = {}; // windowKey -> { result, checkedAt (s), arrivedMs }
-const inFlight = {}; // windowKey -> the promise of a call already on its way (never two calls for one window)
 
 el.legend.innerHTML = renderLegend();
 
@@ -74,22 +70,6 @@ function showLoading() {
   el.message.innerHTML = renderMessage('loading');
 }
 
-// One IODA call for a window, unless this page load already has a recent answer for it,
-// or a call for it is already on its way.
-function answerFor(windowKey) {
-  const saved = answers[windowKey];
-  if (saved && Date.now() - saved.arrivedMs < REUSE_MS) return Promise.resolve(saved);
-  if (!inFlight[windowKey]) {
-    inFlight[windowKey] = loadEvents(eventsUrl(windowKey, Date.now() / 1000)).then((result) => {
-      const answer = { result, checkedAt: Math.floor(Date.now() / 1000), arrivedMs: Date.now() };
-      if (result.outcome === 'ok') answers[windowKey] = answer; // failures are never reused
-      delete inFlight[windowKey];
-      return answer;
-    });
-  }
-  return inFlight[windowKey];
-}
-
 function show(view) {
   rowsByCode = new Map(view.rows.map((r) => [r.code, r]));
   colourMap(view.states);
@@ -106,23 +86,11 @@ async function load(windowKey, { focusSummary = false } = {}) {
   currentWindow = windowKey;
   lastOutcome = 'loading';
   showLoading();
-  const { result, checkedAt } = await answerFor(windowKey);
+  const answer = await source.get(); // a call only if there is no answer from the last 5 minutes
   if (id !== requestId) return; // a newer request was started: ignore this answer
-  const base = { ...result, checkedAt, timeZone, mapCodes, windowKey, windowLabel: WINDOWS[windowKey].label };
-  const view = buildView({ ...base, sevenDay: { outcome: 'loading', rows: [] } });
-  show(view);
-  lastOutcome = result.outcome;
+  show(buildWindowView(answer, { windowKey, timeZone, mapCodes }));
+  lastOutcome = answer.result.outcome;
   if (focusSummary) (el.summary.textContent ? el.summary : el.message).focus();
-
-  // A quiet 24-hour view: ask for 7 days too, only to count the countries with an outage there.
-  const quiet = windowKey === '24h' && result.outcome === 'ok' && !view.rows.some((r) => r.state === 'outage');
-  if (!quiet) return;
-  const week = await answerFor('7d');
-  if (id !== requestId) return;
-  const sevenDay = week.result.outcome === 'ok'
-    ? { outcome: 'ok', rows: buildRows(week.result.events, week.result.answerTime).rows }
-    : { outcome: week.result.outcome, rows: [] };
-  el.quiet.innerHTML = renderQuietLine({ windowKey, outcome: result.outcome, rows: view.rows, sevenDay });
 }
 
 function selectWindow(key, options) {

@@ -39,7 +39,7 @@ describe('the 24-hour view, cut from the one 7-day answer', () => {
     expect(kept).toHaveLength(1);
     const [row] = buildRows(kept, ANSWER_TIME).rows;
     expect(row.start).toBe(UNTIL - 30 * DAY);
-    expect(renderList([row], TZ)).toContain('6 Nov, 04:15 UTC');
+    expect(renderList([row], TZ).replace(/\u00a0/g, ' ')).toContain('6 Nov, 04:15 UTC'); // the list keeps times together with no-break spaces
   });
 
   // Test 2

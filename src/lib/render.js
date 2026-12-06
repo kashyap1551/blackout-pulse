@@ -125,15 +125,14 @@ export function renderSummary(rows, windowLabel) {
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // The quiet line under the map. Shown only when the 24-hour view is shown, IODA answered, and no country
-// has an outage (2 signals agreeing) in it. sevenDay is the 7-day answer read into rows:
-// { outcome, rows }, or null / { outcome: 'loading' } while it is still on its way (then nothing is shown yet).
+// has an outage (2 signals agreeing) in it. sevenDay is the same answer's 7 days read into rows:
+// { outcome: 'ok', rows }. Without it nothing is shown.
 export function renderQuietLine({ windowKey, outcome, rows, sevenDay }) {
   if (windowKey !== '24h' || outcome !== 'ok') return '';
   if (rows.some((r) => r.state === 'outage')) return '';
-  if (!sevenDay || sevenDay.outcome === 'loading') return '';
+  if (!sevenDay || sevenDay.outcome !== 'ok') return '';
   const button = '<button type="button" class="quiet-button" data-action="show-7d">Show the last 7 days</button>';
   const quiet24 = 'Quiet in the last 24 hours: no country where two signals agree.';
-  if (sevenDay.outcome !== 'ok') return `<p class="quiet">${quiet24} ${button}</p>`;
   const outages = sevenDay.rows.filter((r) => r.state === 'outage').length; // countries, not separate outages
   if (!outages) return '<p class="quiet">Quiet in the last 24 hours and the last 7 days: no country where two signals agree.</p>';
   return `<p class="quiet">${quiet24} Last 7 days: ${plural(outages, 'country', 'countries')} had an outage. ${button}</p>`;
@@ -144,12 +143,13 @@ export function renderCutOff(eventCount) {
 }
 
 // Everything the page shows for one answer (or failure). Never keeps anything from an earlier answer.
-export function buildView({ outcome, events, answerTime, checkedAt, timeZone, mapCodes = new Set(), windowLabel = '', windowKey = '', sevenDay = null }) {
+// answerEventCount is how many events IODA's whole answer held (for its cut-off), when events is only part of it.
+export function buildView({ outcome, events, answerTime, checkedAt, timeZone, mapCodes = new Set(), windowLabel = '', windowKey = '', sevenDay = null, answerEventCount = null }) {
   const empty = { listHtml: '', states: {}, noShape: [], rows: [], summaryHtml: '', checkedAtHtml: '', warningHtml: '', quietHtml: '' };
   if (outcome !== 'ok') return { ...empty, messageHtml: renderMessage('error') };
   const { rows, skipped } = buildRows(events, answerTime);
   const checkedAtHtml = renderCheckedAt(checkedAt, timeZone);
-  const warningHtml = renderCutOff(Array.isArray(events) ? events.length : 0);
+  const warningHtml = renderCutOff(answerEventCount ?? (Array.isArray(events) ? events.length : 0));
   const quietHtml = renderQuietLine({ windowKey, outcome, rows, sevenDay });
   if (!rows.length) return { ...empty, skipped, checkedAtHtml, warningHtml, quietHtml, messageHtml: renderMessage('empty') };
   return {

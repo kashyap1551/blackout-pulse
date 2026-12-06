@@ -109,6 +109,18 @@ export function agreementSpan(events) {
   return Number.isFinite(start) ? { start, end } : null;
 }
 
+// The raw IODA events whose time overlaps the given span before "until": they start before "until"
+// and end after its start. An event that only touches the span's start (ends exactly there) is not in it.
+// Events are kept whole, so a long outage keeps its real start, weeks before the span.
+export function filterToWindow(rawEvents, until, seconds) {
+  const from = until - seconds;
+  return (Array.isArray(rawEvents) ? rawEvents : []).filter((raw) => {
+    const start = Number(raw && raw.start);
+    const end = start + Number(raw && raw.duration);
+    return start < until && end > from;
+  });
+}
+
 // IODA events -> one row per country, newest start first. Never sorted or filtered by score.
 // For an outage, the row's start and end are when the signals agreed, so "ongoing" means they still agree.
 // For one signal only, they span all of the country's events. Each signal's own times stay in row.events.
