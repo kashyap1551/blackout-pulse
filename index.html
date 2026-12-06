@@ -8,7 +8,26 @@
   <meta name="theme-color" content="#0D0F0E">
   <!-- Only this site and IODA's API. Nothing else may load: no fonts, scripts, trackers or images from other sites. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.ioda.inetintel.cc.gatech.edu; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
-  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://kashyap1551.github.io/blackout-pulse/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Link preview: what shows when the address is pasted into a chat or a post.
+       Other sites read these, so they use the live address. Nothing here is loaded by the page. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Blackout Pulse">
+  <meta property="og:title" content="Blackout Pulse: where the internet is down right now">
+  <meta property="og:description" content="Where the internet is down right now, as detected by IODA.">
+  <meta property="og:url" content="https://kashyap1551.github.io/blackout-pulse/">
+  <meta property="og:image" content="https://kashyap1551.github.io/blackout-pulse/preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Blackout Pulse: a dark world map with the countries where IODA detected internet outages, next to a list of those countries.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Blackout Pulse: where the internet is down right now">
+  <meta name="twitter:description" content="Where the internet is down right now, as detected by IODA.">
+  <meta name="twitter:image" content="https://kashyap1551.github.io/blackout-pulse/preview.jpg">
+  <meta name="twitter:image:alt" content="A dark world map with the countries where IODA detected internet outages, next to a list of those countries.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,19 +44,23 @@
   <main class="layout">
     <section class="map-column" aria-label="World map">
       <div id="map" class="map"></div>
+      <div id="quiet" aria-live="polite"></div>
       <div id="legend"></div>
       <p class="note">These are IODA's automatic detections, not confirmed outages. A country is marked as an outage only when at least two of IODA's signals agree.</p>
       <div id="message" aria-live="polite"></div>
-      <p id="summary" class="summary"></p>
+      <div id="warning"></div>
+      <p id="summary" class="summary" tabindex="-1"></p>
       <p id="checked" class="checked muted"></p>
     </section>
 
     <section class="side-column" aria-label="Countries">
-      <aside id="detail" class="detail" aria-labelledby="detail-title" hidden>
-        <button type="button" id="detail-close" class="detail-close" aria-label="Close details">Close</button>
-        <div id="detail-body"></div>
-      </aside>
-      <div id="list"></div>
+      <div class="side-inner">
+        <aside id="detail" class="detail" aria-labelledby="detail-title" hidden>
+          <button type="button" id="detail-close" class="detail-close" aria-label="Close details">Close</button>
+          <div id="detail-body"></div>
+        </aside>
+        <div id="list"></div>
+      </div>
     </section>
   </main>
 

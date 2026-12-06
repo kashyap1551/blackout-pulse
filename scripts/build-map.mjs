@@ -10,6 +10,10 @@ import { geoEqualEarth, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import { presimplify, simplify, quantile } from 'topojson-simplify';
 import { ISO_NUMERIC_TO_ALPHA2 } from '../src/lib/iso.js';
+import { countryName } from '../src/lib/names.js';
+
+// Shapes with no ISO number that IODA still names: Kosovo is "XK" in IODA's answers.
+const NO_NUMBER_CODES = { Kosovo: 'XK' };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -33,8 +37,9 @@ const paths = [];
 for (const f of countries) {
   const d = draw(f);
   if (!d) continue;
-  const name = f.properties && f.properties.name ? f.properties.name : 'Unknown';
-  const iso2 = f.id ? ISO_NUMERIC_TO_ALPHA2[f.id] : undefined;
+  const mapName = f.properties && f.properties.name ? f.properties.name : 'Unknown';
+  const iso2 = f.id ? ISO_NUMERIC_TO_ALPHA2[f.id] : NO_NUMBER_CODES[mapName];
+  const name = iso2 ? countryName(iso2, mapName) : mapName;
   if (!iso2) {
     noCode.push(`${name} (${f.id ?? 'no id'})`);
     paths.push(`<path class="country no-code" data-name="${esc(name)}" d="${d}"><title>${esc(name)}</title></path>`);

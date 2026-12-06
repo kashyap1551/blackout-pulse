@@ -77,6 +77,24 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-
 
 .message { margin: 8px 0; padding: 10px 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
 .message-error { border-color: var(--outage); }
+.message-warning { border-color: var(--muted); }
+
+/* The quiet line under the map */
+.quiet { margin: 12px 0 4px; padding: 10px 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.quiet-button {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  padding: 6px 12px;
+  margin-top: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  display: table; /* its own line, as wide as its text */
+}
+.quiet-button:hover { background: var(--text); color: var(--bg); }
+.summary:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 
 /* List */
 .list { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
@@ -121,12 +139,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-
 .footer { padding: 16px 24px 32px; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); }
 .footer p { margin: 4px 0; }
 
-/* Phones: the list goes below the map */
-@media (max-width: 800px) {
-  .top, .controls { padding-left: 14px; padding-right: 14px; }
-  .layout { grid-template-columns: 1fr; padding: 0 14px 20px; }
-  .footer { padding-left: 14px; padding-right: 14px; }
-  /* Each row becomes a small card: the country, then labelled lines */
+/* Wide screens: the map takes at least 60% of the width; the list scrolls in its own column
+   when it is longer than the map column. */
+@media (min-width: 1100px) {
+  /* 65 : 35 of the space inside the page padding keeps the map above 60% of the screen from 1100 px up */
+  .layout { grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); align-items: stretch; }
+  .side-column { position: relative; min-height: 300px; }
+  .side-inner { position: absolute; inset: 0; overflow-y: auto; padding-right: 8px; }
+}
+
+/* When the list's own column is narrow (phones, and wide screens up to about 1300 px),
+   each row becomes a small card: the country, then labelled lines. */
+.side-inner { container-type: inline-size; }
+@container (max-width: 520px) {
   .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .list, .list tbody, .list tr, .list th, .list td { display: block; }
   .list caption { display: block; }
@@ -134,4 +159,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-
   .list th, .list td { border: 0; padding: 2px 0; }
   .list td { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; }
   .list td::before { content: attr(data-label); color: var(--muted); }
+}
+
+/* Phones: the list goes below the map */
+@media (max-width: 800px) {
+  .top, .controls { padding-left: 14px; padding-right: 14px; }
+  .layout { grid-template-columns: 1fr; padding: 0 14px 20px; }
+  .footer { padding-left: 14px; padding-right: 14px; }
 }

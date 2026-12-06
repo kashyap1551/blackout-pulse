@@ -4,6 +4,8 @@
 export const IODA_API = 'https://api.ioda.inetintel.cc.gatech.edu/v2';
 export const IODA_SITE = 'https://ioda.inetintel.cc.gatech.edu';
 export const TIMEOUT_MS = 30000;
+// IODA returns at most this many events per answer unless asked for more (BP-00 saw "limit": 500).
+export const IODA_EVENT_LIMIT = 500;
 
 export const WINDOWS = {
   '24h': { label: 'Last 24 hours', seconds: 24 * 3600 },

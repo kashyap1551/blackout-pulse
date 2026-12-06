@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANSWER_TIME, ev } from './fixtures.js';
 import { buildRows } from '../src/lib/events.js';
-import { buildView, renderQuietLine, CUT_OFF_MESSAGE } from '../src/lib/render.js';
+import { buildView, renderQuietLine, escapeHtml, CUT_OFF_MESSAGE } from '../src/lib/render.js';
 import { countryName } from '../src/lib/names.js';
 import { IODA_EVENT_LIMIT } from '../src/lib/ioda.js';
 
@@ -98,6 +98,7 @@ describe('country names', () => {
     const expected = {
       SZ: 'Eswatini', MK: 'North Macedonia', CI: "Côte d'Ivoire", LA: 'Laos', KN: 'Saint Kitts and Nevis',
       US: 'United States', RU: 'Russia', IR: 'Iran', XK: 'Kosovo', DE: 'Germany', IN: 'India',
+      AE: 'United Arab Emirates', NL: 'Netherlands', GB: 'United Kingdom',
     };
     for (const [code, name] of Object.entries(expected)) expect(countryName(code, 'IODA name')).toBe(name);
   });
@@ -119,7 +120,7 @@ describe("IODA's cut-off", () => {
 
   it('warns when an answer has 500 or more events', () => {
     expect(IODA_EVENT_LIMIT).toBe(500);
-    expect(buildView({ ...base, events: many(500) }).warningHtml).toContain(CUT_OFF_MESSAGE);
+    expect(buildView({ ...base, events: many(500) }).warningHtml).toContain(escapeHtml(CUT_OFF_MESSAGE));
     expect(CUT_OFF_MESSAGE).toBe("IODA's list may be incomplete for this window.");
   });
 
