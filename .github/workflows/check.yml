@@ -28,3 +28,6 @@ jobs:
 
       - name: Lint and unit tests
         run: npm run verify
+
+      - name: Release version tags are up to date
+        run: npm run stamp && git diff --exit-code

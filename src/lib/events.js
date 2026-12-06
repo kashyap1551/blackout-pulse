@@ -1,7 +1,7 @@
 // Turns IODA's country outage events into one row per country, with a state.
 // Pure functions: no network, no page. Used by the page and by scripts/smoke-ioda.mjs.
 
-import { countryName } from './names.js';
+import { countryName } from './names.js?v=6d8f888e4b';
 
 // An event counts as "ongoing" when it ends within this many seconds of IODA's answer time.
 // IODA's events have a start and a duration but no clear "still going" flag (BP-00: status was 0 every time).
@@ -107,6 +107,18 @@ export function agreementSpan(events) {
     }
   }
   return Number.isFinite(start) ? { start, end } : null;
+}
+
+// The raw IODA events whose time overlaps the given span before "until": they start before "until"
+// and end after its start. An event that only touches the span's start (ends exactly there) is not in it.
+// Events are kept whole, so a long outage keeps its real start, weeks before the span.
+export function filterToWindow(rawEvents, until, seconds) {
+  const from = until - seconds;
+  return (Array.isArray(rawEvents) ? rawEvents : []).filter((raw) => {
+    const start = Number(raw && raw.start);
+    const end = start + Number(raw && raw.duration);
+    return start < until && end > from;
+  });
 }
 
 // IODA events -> one row per country, newest start first. Never sorted or filtered by score.

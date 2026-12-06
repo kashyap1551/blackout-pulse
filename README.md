@@ -16,7 +16,9 @@ python3 -m http.server 8080
 
 Then open http://localhost:8080. Opening `index.html` as a file does not work (the map is loaded from `assets/world.svg`).
 
-Each window is one IODA call. When the last 24 hours are quiet, the page also asks for the last 7 days to count outages there, and reuses that answer if you switch to 7 days within 5 minutes. Every call asks IODA to look back 60 days (`extendWindow`), so outages that began weeks ago and are still going are shown, with their real start. An answer takes 5 to 15 seconds.
+Run `npm run stamp` before committing page changes: it writes the release version into every file address, so returning visitors get all of a new release, never a mix of old and new files. A test fails if you forget.
+
+One call per visit: the page asks IODA once for the last 7 days and builds the 24-hour view, the 7-day view and the quiet line from that one answer. Switching windows makes no new call; after 5 minutes, the next switch asks again. The call asks IODA to look back 60 days (`extendWindow`), so outages that began weeks ago and are still going are shown, with their real start. An answer takes 5 to 15 seconds.
 
 Live at https://kashyap1551.github.io/blackout-pulse/ (GitHub Pages publishes `main`). GitHub Actions runs `npm run verify` on every push and pull request.
 

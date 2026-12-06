@@ -58,8 +58,7 @@ describe('the quiet line', () => {
     for (const outcome of ['error', 'timeout', 'loading']) {
       expect(renderQuietLine({ windowKey: '24h', outcome, rows: [], sevenDay: sevenDay(outage('ML')) })).toBe('');
     }
-    // The 7-day count is still on its way: nothing yet.
-    expect(renderQuietLine({ windowKey: '24h', outcome: 'ok', rows: quiet24, sevenDay: { outcome: 'loading', rows: [] } })).toBe('');
+    // BP-04: no 7-day rows, no quiet line (there is no separate 7-day call left to wait for).
     expect(renderQuietLine({ windowKey: '24h', outcome: 'ok', rows: quiet24, sevenDay: null })).toBe('');
   });
 
@@ -77,11 +76,9 @@ describe('the quiet line', () => {
     expect(html).toContain('Last 7 days: 1 country had an outage.');
   });
 
-  it('still points to the last 7 days when the 7-day count could not be fetched', () => {
-    const html = renderQuietLine({ windowKey: '24h', outcome: 'ok', rows: quiet24, sevenDay: { outcome: 'error', rows: [] } });
-    expect(html).toContain('Quiet in the last 24 hours: no country where two signals agree.');
-    expect(html).not.toMatch(/\d+ countr/);
-    expect(html).toContain('Show the last 7 days');
+  // BP-04: the 7-day count comes from the same answer as the 24-hour view, so it can no longer fail on its own.
+  it('is not shown without a 7-day answer', () => {
+    expect(renderQuietLine({ windowKey: '24h', outcome: 'ok', rows: quiet24, sevenDay: { outcome: 'error', rows: [] } })).toBe('');
   });
 
   it('is part of the view only for a quiet 24-hour answer', () => {
@@ -147,7 +144,8 @@ describe('Kosovo, link preview, favicon and Pages', () => {
   });
 
   it('has a favicon and serves files as they are on Pages', () => {
-    expect(read('index.html')).toContain('<link rel="icon" href="favicon.svg" type="image/svg+xml">');
+    // BP-04: the address carries the release version tag.
+    expect(read('index.html')).toMatch(/<link rel="icon" href="favicon\.svg\?v=[0-9a-f]{10}" type="image\/svg\+xml">/);
     expect(read('favicon.svg')).toContain('#3EE6C1');
     expect(existsSync(path.join(ROOT, '.nojekyll'))).toBe(true);
   });
