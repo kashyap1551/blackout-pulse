@@ -13,8 +13,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "d3-geo": "^3.1.2",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "vitest": "^5.1.2"
+    "i18n-iso-countries": "^7.14.0",
+    "topojson-client": "^3.1.0",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
   }
 }
