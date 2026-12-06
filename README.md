@@ -16,9 +16,11 @@ python3 -m http.server 8080
 
 Then open http://localhost:8080. Opening `index.html` as a file does not work (the map is loaded from `assets/world.svg`).
 
-Each load and each window switch asks IODA once; an answer takes 5 to 12 seconds.
+Each window is one IODA call. When the last 24 hours are quiet, the page also asks for the last 7 days to count outages there, and reuses that answer if you switch to 7 days within 5 minutes. An answer takes 5 to 12 seconds.
 
-For development: `npm install`, then `npm run verify` (lint and unit tests; tests never call the network). `npm run build:map` redraws `assets/world.svg`.
+Live at https://kashyap1551.github.io/blackout-pulse/ (GitHub Pages publishes `main`). GitHub Actions runs `npm run verify` on every push and pull request.
+
+For development: `npm install`, then `npm run verify` (lint and unit tests; tests never call the network). `npm run build:iso` regenerates the code and country-name tables; `npm run build:map` redraws `assets/world.svg`.
 
 ## Data and credits
 

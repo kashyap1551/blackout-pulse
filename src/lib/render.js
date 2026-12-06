@@ -3,13 +3,15 @@
 
 import { buildRows, mapStates, signalName, signalExplanation } from './events.js';
 import { formatTime } from './time.js';
-import { countryPageUrl } from './ioda.js';
+import { countryPageUrl, IODA_EVENT_LIMIT } from './ioda.js';
 
 export const MESSAGES = {
   loading: 'Asking IODA… this can take up to 30 seconds.',
   empty: 'IODA reports no outages in this window.',
   error: 'IODA did not answer. Try again in a few minutes.',
 };
+
+export const CUT_OFF_MESSAGE = "IODA's list may be incomplete for this window.";
 
 export const STATE_LABELS = {
   outage: 'Outage: 2 or more signals agree',
@@ -120,15 +122,40 @@ export function renderSummary(rows, windowLabel) {
   return `${escapeHtml(windowLabel)}: ${countries(outages)} with an outage, ${countries(single)} with one signal only.`;
 }
 
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// The quiet line under the map. Shown only when the 24-hour view is shown, IODA answered, and no country
+// has an outage (2 signals agreeing) in it. sevenDay is the 7-day answer read into rows:
+// { outcome, rows }, or null / { outcome: 'loading' } while it is still on its way (then nothing is shown yet).
+export function renderQuietLine({ windowKey, outcome, rows, sevenDay }) {
+  if (windowKey !== '24h' || outcome !== 'ok') return '';
+  if (rows.some((r) => r.state === 'outage')) return '';
+  if (!sevenDay || sevenDay.outcome === 'loading') return '';
+  const button = '<button type="button" class="quiet-button" data-action="show-7d">Show the last 7 days</button>';
+  const quiet24 = 'Quiet in the last 24 hours: no country where two signals agree.';
+  if (sevenDay.outcome !== 'ok') return `<p class="quiet">${quiet24} ${button}</p>`;
+  const outages = sevenDay.rows.filter((r) => r.state === 'outage').length; // countries, not separate outages
+  if (!outages) return '<p class="quiet">Quiet in the last 24 hours and the last 7 days: no country where two signals agree.</p>';
+  return `<p class="quiet">${quiet24} Last 7 days: ${plural(outages, 'country', 'countries')} had an outage. ${button}</p>`;
+}
+
+export function renderCutOff(eventCount) {
+  return eventCount >= IODA_EVENT_LIMIT ? `<p class="message message-warning" role="status">${escapeHtml(CUT_OFF_MESSAGE)}</p>` : '';
+}
+
 // Everything the page shows for one answer (or failure). Never keeps anything from an earlier answer.
-export function buildView({ outcome, events, answerTime, checkedAt, timeZone, mapCodes = new Set(), windowLabel = '' }) {
-  const empty = { listHtml: '', states: {}, noShape: [], rows: [], summaryHtml: '', checkedAtHtml: '' };
+export function buildView({ outcome, events, answerTime, checkedAt, timeZone, mapCodes = new Set(), windowLabel = '', windowKey = '', sevenDay = null }) {
+  const empty = { listHtml: '', states: {}, noShape: [], rows: [], summaryHtml: '', checkedAtHtml: '', warningHtml: '', quietHtml: '' };
   if (outcome !== 'ok') return { ...empty, messageHtml: renderMessage('error') };
   const { rows, skipped } = buildRows(events, answerTime);
   const checkedAtHtml = renderCheckedAt(checkedAt, timeZone);
-  if (!rows.length) return { ...empty, skipped, checkedAtHtml, messageHtml: renderMessage('empty') };
+  const warningHtml = renderCutOff(Array.isArray(events) ? events.length : 0);
+  const quietHtml = renderQuietLine({ windowKey, outcome, rows, sevenDay });
+  if (!rows.length) return { ...empty, skipped, checkedAtHtml, warningHtml, quietHtml, messageHtml: renderMessage('empty') };
   return {
     messageHtml: '',
+    warningHtml,
+    quietHtml,
     listHtml: renderList(rows, timeZone, mapCodes),
     states: mapStates(rows),
     noShape: rows.filter((r) => !mapCodes.has(r.code)).map((r) => r.code),

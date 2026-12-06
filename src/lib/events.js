@@ -1,6 +1,8 @@
 // Turns IODA's country outage events into one row per country, with a state.
 // Pure functions: no network, no page. Used by the page and by scripts/smoke-ioda.mjs.
 
+import { countryName } from './names.js';
+
 // An event counts as "ongoing" when it ends within this many seconds of IODA's answer time.
 // IODA's events have a start and a duration but no clear "still going" flag (BP-00: status was 0 every time).
 export const ONGOING_WINDOW_S = 30 * 60;
@@ -56,7 +58,7 @@ export function normaliseEvent(raw) {
   if (!code || !signal || !Number.isFinite(start) || !Number.isFinite(duration) || duration < 0) return null;
   return {
     code,
-    name: typeof raw.location_name === 'string' && raw.location_name ? raw.location_name : code,
+    name: countryName(code, typeof raw.location_name === 'string' ? raw.location_name : ''), // common name, else IODA's
     signal,
     start,
     end: start + duration,

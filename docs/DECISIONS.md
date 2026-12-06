@@ -7,3 +7,7 @@
 - 2026-12-06 [BP-01] "Normal" (the baseline) is not decided by us in v1. The page shows IODA's own detections and says so.
 - 2026-12-06 [BP-01] Cloudflare Radar is parked. It may come back later as a second source or a backup.
 - 2026-12-06 [BP-01] No ranking by IODA's score. The list is sorted by start time, newest first. Scores are never shown.
+- 2026-12-06 [BP-02] The page opens on "Last 24 hours". A quiet map is the honest answer on a quiet day.
+- 2026-12-06 [BP-02] An outage row runs only while 2 signals agree; each signal's own times stay in the detail panel. (BP-01 judgement call 1, accepted.)
+- 2026-12-06 [BP-02] GitHub Pages publishes `main` from the repository root. Every merge to `main` goes live.
+- 2026-12-06 [BP-02] Kosovo's map shape is coloured with IODA's code `XK`.
