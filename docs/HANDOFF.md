@@ -1,23 +1,30 @@
 # Handoff
 
-Last updated 2026-12-06, end of round BP-00.
+Last updated 2026-12-06, end of round BP-01.
 
 ## Where things stand
-- Repository: https://github.com/kashyap1551/blackout-pulse. `main` holds the first commit only. Round work is on the branch `bp-00-day0`, pushed, not merged.
-- The Day 0 test of IODA is done. Lines 1 to 3 of the pass bar pass; line 4 (terms) fails. Details: [day0/IODA-DAY0.md](day0/IODA-DAY0.md).
-- Following the round, nothing else was built: no PRD, no page.
-- Waiting on the owner: ask IODA for written permission, or run a Cloudflare Radar Day 0 (see section 8 of the Day 0 report).
+- Repository: https://github.com/kashyap1551/blackout-pulse. `main` holds BP-00 (merged). Round BP-01 is on the branch `bp-01-map`, pushed, not merged. The reviewer opens the pull request.
+- The page works on this machine: a world map and a list of IODA's country outage detections, with the two-signal rule, a detail panel, a 24-hour / 7-day switch, loading, empty and error states, and IODA's copyright credit. Report: [rounds/BP-01-report.md](rounds/BP-01-report.md).
+- Not deployed. GitHub Pages needs the owner's yes after review.
+- IODA calls used in BP-01: 4 of 5 (2 by the smoke script, 2 by the page during the browser check).
 
 ## What is in the repository
-- `scripts/day0-ioda.mjs`: the only script that calls the network. It makes the 12 Day 0 calls to IODA and refuses to run again if `local-data/day0/calls.json` exists. `--analyse` re-reads the saved answers with no calls.
-- `scripts/lib/day0.mjs`: the pure helpers it uses (ranking countries, coverage, the two "normal" options). Tested.
-- `tests/`: Vitest unit tests. `tests/no-network.js` makes any `fetch` in a test fail.
-- `npm run verify`: ESLint, then the unit tests. There is no TypeScript. Playwright is not installed yet; add it when there is a page to test.
+- `index.html`, `styles.css`, `src/app.js`: the page. Glue only in `app.js`.
+- `src/lib/events.js`: IODA events to one row per country, the two-signal rule, "ongoing" (end within 30 minutes of IODA's answer time).
+- `src/lib/render.js`: HTML strings for the list, detail panel, legend and messages. All visible wording is DRAFT.
+- `src/lib/time.js`, `src/lib/ioda.js` (the one call, with a 30 s limit), `src/lib/iso.js` (generated code table).
+- `assets/world.svg`: the map, drawn by `npm run build:map` (Natural Earth 1:50m, Equal Earth, no Antarctica, simplified to about 210 KB). `assets/licences/`: licences of the map data and tools.
+- `scripts/smoke-ioda.mjs` (`npm run smoke`): the only script that calls IODA this round. It refuses to call again; `npm run smoke -- --again` re-reads the saved answers.
+- `scripts/day0-ioda.mjs`: BP-00's script, kept as a record.
+- `tests/`: 37 unit tests (Vitest). `tests/no-network.js` makes any `fetch` in a test fail.
 
 ## Local only (gitignored)
-- `local-data/day0/`: trimmed IODA answers from 2026-12-06 04:15–04:17 UTC (about 22 MB), the call log and `summary-analysis.json`. They are not in the repository; anyone else must re-run the script to get them, which costs calls.
+- `local-data/bp01/`: the two raw smoke answers and `calls.json`, the log of every IODA call in BP-01.
+- `screenshots/`: browser check pictures of this page only.
 
 ## How to work here
-- `npm install`, then `npm run verify`.
+- `npm install`, then `npm run verify` (lint and unit tests).
+- To look at the page: `python3 -m http.server 8080` in the repository folder, then open http://localhost:8080. Each load and each window switch is one real IODA call.
+- `playwright-core` is a dev dependency, used once with the installed Google Chrome for the browser check. There are no Playwright tests in the repository yet.
 - Commit email: 257561071+kashyap1551@users.noreply.github.com (set in this repository's git config). Messages start with the round id.
 - Read `CLAUDE.md` first.

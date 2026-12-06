@@ -5,3 +5,22 @@
 *DRAFT*
 
 > Blackout Pulse shows where the internet is down around the world right now. It uses IODA, a research project at Georgia Tech that watches every country's internet in three independent ways. A country is marked only when at least two of those signals agree, so one noisy signal never paints a country red. Click any country to see which signals dropped, when it started, and whether it is still going. Free, no sign-up, no tracking.
+
+## Run it on your computer
+
+Plain HTML, CSS and JavaScript: no build step for the page. Serve the folder and open it:
+
+```
+python3 -m http.server 8080
+```
+
+Then open http://localhost:8080. Opening `index.html` as a file does not work (the map is loaded from `assets/world.svg`).
+
+Each load and each window switch asks IODA once; an answer takes 5 to 12 seconds.
+
+For development: `npm install`, then `npm run verify` (lint and unit tests; tests never call the network). `npm run build:map` redraws `assets/world.svg`.
+
+## Data and credits
+
+- Outage data: IODA, Georgia Tech. Copyright (c) 2021-2025 Georgia Tech Research Corporation. All Rights Reserved. IODA publishes no data licence; see `docs/DECISIONS.md`.
+- Map: Natural Earth (public domain), through the world-atlas package, drawn at build time with d3-geo, topojson-client and topojson-simplify (all ISC licence). Licences are in `assets/licences/`.

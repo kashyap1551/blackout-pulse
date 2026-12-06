@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANSWER_TIME, HOUR, ev } from './fixtures.js';
 import { buildRows, countryState, isOngoing, mapStates } from '../src/lib/events.js';
-import { buildView, renderList, renderDetail, renderMessage, MESSAGES } from '../src/lib/render.js';
+import { buildView, renderList, renderDetail, renderDetailNothing, renderMessage, MESSAGES } from '../src/lib/render.js';
 import { formatTime } from '../src/lib/time.js';
 import { loadEvents } from '../src/lib/ioda.js';
 
@@ -66,6 +66,25 @@ describe('ongoing', () => {
   });
 });
 
+describe('outage times', () => {
+  it('an outage row runs only while two signals agree, and is ongoing only if they still do', () => {
+    // Routing down from -50 h and still down; probing down from -48 h to -46 h.
+    const events = [ev('ML', 'bgp', -50, 50), ev('ML', 'ping-slash24', -48, 2)];
+    const row = rowFor(events, 'ML');
+    expect(row.state).toBe('outage');
+    expect(row.start).toBe(ANSWER_TIME - 48 * HOUR);
+    expect(row.end).toBe(ANSWER_TIME - 46 * HOUR);
+    expect(row.ongoing).toBe(false);
+    expect(row.events.find((e) => e.signal === 'bgp').ongoing).toBe(true); // shown per signal in the detail panel
+  });
+
+  it('an outage row is ongoing while two signals still agree', () => {
+    const row = rowFor([ev('PF', 'bgp', -5, 5), ev('PF', 'ping-slash24', -3, 3)], 'PF');
+    expect(row.state).toBe('outage');
+    expect(row.ongoing).toBe(true);
+  });
+});
+
 describe('the list', () => {
   // Test 6
   it('is sorted by start time, newest first, never by score', () => {
@@ -124,6 +143,13 @@ describe('what the page never shows', () => {
     expect(html).toContain('Telescope');
     expect(html).toContain('mozilla');
     expect(html).not.toMatch(/>bgp</);
+  });
+
+  it('a shape with no country code never claims that nothing was detected', () => {
+    const html = renderDetailNothing(null, 'Kosovo');
+    expect(html).toContain('Kosovo');
+    expect(html).not.toContain('Nothing detected');
+    expect(html).not.toContain('reports nothing');
   });
 
   it('escapes names from the answer', () => {

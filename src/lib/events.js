@@ -84,7 +84,32 @@ export function countryState(events) {
   return 'one-signal';
 }
 
+// The times when events from 2 different signals overlap. Returns { start, end } or null.
+// A one-signal country has none. With SIGNALS_NEEDED = 1 every event counts.
+export function agreementSpan(events) {
+  let start = Infinity;
+  let end = -Infinity;
+  for (let i = 0; i < events.length; i += 1) {
+    if (SIGNALS_NEEDED <= 1) {
+      start = Math.min(start, events[i].start);
+      end = Math.max(end, events[i].end);
+      continue;
+    }
+    for (let j = i + 1; j < events.length; j += 1) {
+      const a = events[i];
+      const b = events[j];
+      if (a.signal !== b.signal && overlaps(a, b)) {
+        start = Math.min(start, Math.max(a.start, b.start));
+        end = Math.max(end, Math.min(a.end, b.end));
+      }
+    }
+  }
+  return Number.isFinite(start) ? { start, end } : null;
+}
+
 // IODA events -> one row per country, newest start first. Never sorted or filtered by score.
+// For an outage, the row's start and end are when the signals agreed, so "ongoing" means they still agree.
+// For one signal only, they span all of the country's events. Each signal's own times stay in row.events.
 export function buildRows(rawEvents, answerTime) {
   const skipped = { noCountry: 0, noSignal: 0, badTime: 0 };
   const byCode = new Map();
@@ -103,12 +128,14 @@ export function buildRows(rawEvents, answerTime) {
   const rows = [];
   for (const [code, events] of byCode) {
     events.sort((a, b) => a.start - b.start || a.signal.localeCompare(b.signal));
-    const start = Math.min(...events.map((e) => e.start));
-    const end = Math.max(...events.map((e) => e.end));
+    const state = countryState(events);
+    const agreed = state === 'outage' ? agreementSpan(events) : null;
+    const start = agreed ? agreed.start : Math.min(...events.map((e) => e.start));
+    const end = agreed ? agreed.end : Math.max(...events.map((e) => e.end));
     rows.push({
       code,
       name: events[0].name,
-      state: countryState(events),
+      state,
       signals: [...new Set(events.map((e) => e.signal))],
       events: events.map((e) => ({ ...e, ongoing: isOngoing(e.end, answerTime) })),
       start,

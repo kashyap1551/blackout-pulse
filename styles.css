@@ -33,6 +33,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-
 
 .controls { display: flex; gap: 8px; padding: 12px 24px; }
 .window-button {
+  -webkit-tap-highlight-color: transparent;
   font: inherit;
   color: var(--text);
   background: var(--panel);
@@ -46,7 +47,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(460px, 2fr);
   gap: 24px;
   padding: 0 24px 24px;
   align-items: start;
@@ -125,5 +126,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-
   .top, .controls { padding-left: 14px; padding-right: 14px; }
   .layout { grid-template-columns: 1fr; padding: 0 14px 20px; }
   .footer { padding-left: 14px; padding-right: 14px; }
-  .list th:nth-child(5), .list td:nth-child(5) { white-space: nowrap; }
+  /* Each row becomes a small card: the country, then labelled lines */
+  .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .list, .list tbody, .list tr, .list th, .list td { display: block; }
+  .list caption { display: block; }
+  .list tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .list th, .list td { border: 0; padding: 2px 0; }
+  .list td { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; }
+  .list td::before { content: attr(data-label); color: var(--muted); }
 }

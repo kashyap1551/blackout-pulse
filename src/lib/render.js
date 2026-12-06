@@ -42,6 +42,12 @@ function endText(item, timeZone) {
   return item.ongoing ? 'Ongoing' : formatTime(item.end, timeZone);
 }
 
+// In the list a time may wrap only after its comma: "5 Dec," then "17:30 CET".
+function listTime(text) {
+  const [date, time] = text.split(', ');
+  return time ? `${date.replace(' ', '\u00A0')}, ${time.replace(/ /g, '\u00A0')}` : text;
+}
+
 function signalList(signals) {
   return signals.map((s) => escapeHtml(signalName(s))).join(', ');
 }
@@ -52,10 +58,10 @@ export function renderList(rows, timeZone, mapCodes = null) {
     const offMap = mapCodes && !mapCodes.has(r.code) ? ' <span class="muted">(not on the map)</span>' : '';
     return `<tr class="row-${r.state}">` +
       `<th scope="row"><button type="button" class="country-button" data-code="${escapeHtml(r.code)}">${escapeHtml(r.name)}</button>${offMap}</th>` +
-      `<td><span class="state state-${r.state}">${escapeHtml(SHORT_LABELS[r.state])}</span></td>` +
-      `<td>${signalList(r.signals)}</td>` +
-      `<td>${escapeHtml(formatTime(r.start, timeZone))}</td>` +
-      `<td>${escapeHtml(endText(r, timeZone))}</td>` +
+      `<td data-label="State"><span class="state state-${r.state}">${escapeHtml(SHORT_LABELS[r.state])}</span></td>` +
+      `<td data-label="Signals">${signalList(r.signals)}</td>` +
+      `<td data-label="Started">${escapeHtml(listTime(formatTime(r.start, timeZone)))}</td>` +
+      `<td data-label="Ended">${escapeHtml(listTime(endText(r, timeZone)))}</td>` +
       '</tr>';
   }).join('');
   return '<table class="list">' +
@@ -85,16 +91,22 @@ export function renderDetail(row, timeZone) {
   return `<h2 id="detail-title">${escapeHtml(row.name)}</h2>` +
     `<p><span class="state state-${row.state}">${escapeHtml(STATE_LABELS[row.state])}</span></p>` +
     apart +
-    `<p>Started ${escapeHtml(formatTime(row.start, timeZone))}. ${row.ongoing ? 'Ongoing.' : `Ended ${escapeHtml(formatTime(row.end, timeZone))}.`}</p>` +
+    (row.state === 'outage'
+      ? `<p>Signals agreed from ${escapeHtml(formatTime(row.start, timeZone))}. ${row.ongoing ? 'They still agree: ongoing.' : `They stopped agreeing at ${escapeHtml(formatTime(row.end, timeZone))}.`}</p>`
+      : `<p>Started ${escapeHtml(formatTime(row.start, timeZone))}. ${row.ongoing ? 'Ongoing.' : `Ended ${escapeHtml(formatTime(row.end, timeZone))}.`}</p>`) +
     `<h3>Signals that dropped</h3><ul class="signals">${items}</ul>` +
     ioDaLink(row.code);
 }
 
 export function renderDetailNothing(code, name) {
-  return `<h2 id="detail-title">${escapeHtml(name || code || 'Unknown')}</h2>` +
+  const title = `<h2 id="detail-title">${escapeHtml(name || code || 'Unknown')}</h2>`;
+  if (!code) {
+    return title + "<p>This shape has no country code, so IODA's data cannot be shown on it. The list has every country IODA reported.</p>";
+  }
+  return title +
     `<p><span class="state state-none">${escapeHtml(STATE_LABELS.none)}</span></p>` +
     '<p>IODA reports nothing for this country in this window.</p>' +
-    (code ? ioDaLink(code) : '<p class="muted">This shape has no country code, so IODA data cannot be matched to it.</p>');
+    ioDaLink(code);
 }
 
 export function renderCheckedAt(checkedAt, timeZone) {
